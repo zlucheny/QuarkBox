@@ -828,7 +828,7 @@ struct PlayerViewIOS: View {
         let fidSnap = currentFile.fid
         let pcSnap = currentFile.pickCode
         let qClient = app.quark
-        let n115Client = app.net115
+        let n115Client = app.net115; let is115Snap = is115
         let refreshCb: (@Sendable () async -> String?)? = (!fidSnap.isEmpty || !pcSnap.isEmpty) ? {
             if is115 {
                 return try? await n115Client.getDownloadUrlWithCookie(pickCode: pcSnap.isEmpty ? fidSnap : pcSnap, force: true).url
