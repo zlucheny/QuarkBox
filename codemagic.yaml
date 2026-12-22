@@ -1,0 +1,25 @@
+workflows:
+  ios-unsigned:
+    name: iOS Unsigned
+    instance_type: mac_mini_m1
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned iOS app and package IPA
+        script: |
+          set -e
+          cd ios
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project QuarkBoxIOS.xcodeproj -scheme QuarkBoxIOS -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App path: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload QuarkBox-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r QuarkBox-unsigned.ipa Payload
+          cp QuarkBox-unsigned.ipa "$CM_BUILD_DIR/QuarkBox-unsigned.ipa"
+    artifacts:
+      - QuarkBox-unsigned.ipa
