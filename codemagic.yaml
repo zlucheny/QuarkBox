@@ -4,7 +4,7 @@ workflows:
     instance_type: mac_mini_m1
     max_build_duration: 60
     environment:
-      xcode: latest
+      xcode: 16.4
     scripts:
       - name: Build unsigned iOS app and package IPA
         script: |
