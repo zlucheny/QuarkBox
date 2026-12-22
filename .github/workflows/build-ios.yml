@@ -5,7 +5,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, macos-15, macos-latest]
+        os: [macos-15-intel, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +15,7 @@ jobs:
         run: |
           cd ios
           xcodegen generate
-          xcodebuild -project QuarkBoxIOS.xcodeproj -scheme QuarkBoxIOS -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos -arch arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' ENABLE_BITCODE=NO MARKETING_VERSION=2.1.0 CURRENT_PROJECT_VERSION=210 -derivedDataPath build clean build
+          xcodebuild -project QuarkBoxIOS.xcodeproj -scheme QuarkBoxIOS -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' ENABLE_BITCODE=NO MARKETING_VERSION=2.1.0 CURRENT_PROJECT_VERSION=210 -derivedDataPath build clean build
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r ../QuarkBox-unsigned.ipa Payload
