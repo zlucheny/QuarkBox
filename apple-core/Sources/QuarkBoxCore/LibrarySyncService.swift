@@ -96,7 +96,7 @@ public enum LibrarySyncService {
                 md.removeValue(forKey: "coverLocal")
                 d["meta"] = md
             }
-            if let localPath = store.resolveLocalCoverPath(for: it), !localPath.isEmpty {
+            if let localPath = store.resolveLocalCoverPath(for: it), !localPath.path.isEmpty {
                 d["coverFile"] = URL(fileURLWithPath: localPath).lastPathComponent
             }
             itemsArr.append(d)
