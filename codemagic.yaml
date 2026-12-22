@@ -9,10 +9,13 @@ workflows:
       - name: Build unsigned iOS app and package IPA
         script: |
           set -e
+          set -o pipefail
           cd ios
-          brew install xcodegen
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
           xcodegen generate
-          xcodebuild -project QuarkBoxIOS.xcodeproj -scheme QuarkBoxIOS -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          xcodebuild -project QuarkBoxIOS.xcodeproj -scheme QuarkBoxIOS -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee /tmp/build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -E "error:" /tmp/build.log && exit 1 || true
+          grep -q "BUILD SUCCEEDED" /tmp/build.log
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           echo "App path: $APP_PATH"
           test -n "$APP_PATH"
