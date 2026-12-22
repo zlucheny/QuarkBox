@@ -2,7 +2,11 @@ name: Build QuarkBox IPA
 on: workflow_dispatch
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -10,13 +14,12 @@ jobs:
       - name: Build unsigned IPA
         run: |
           cd ios
-          chmod +x build-ios.sh || true
-          xcodegen generate || true
-          xcodebuild -project *.xcodeproj -scheme QuarkBox -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build || xcodebuild -project *.xcodeproj -list
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
-          zip -r ../QuarkBox-unsigned.ipa Payload
+          chmod +x build-ios.sh
+          ./build-ios.sh
+          cp build/*.ipa ../QuarkBox-unsigned.ipa
+          ls -lh ../QuarkBox-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: QuarkBox-IPA
+          name: QuarkBox-IPA-${{ matrix.os }}
           path: QuarkBox-unsigned.ipa
+          if-no-files-found: error
